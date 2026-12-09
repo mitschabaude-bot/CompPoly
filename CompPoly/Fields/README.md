@@ -11,15 +11,15 @@ This directory contains formally verified field infrastructure used in zero-know
 | **BabyBear.lean** | Facade for BabyBear modules, re-exporting the canonical field and fast native-word implementation. |
 | **BabyBear/Basic.lean** | \(2^{31} - 2^{27} + 1\) — Risc Zero. |
 | **BabyBear/Fast.lean** | BabyBear-namespaced API over the shared fast-field implementation (`Montgomery/Native32Field.lean`): thin wrappers forwarding the native `UInt32` Montgomery-residue operations and their `BabyBear.Field` equivalence (`@[simp]`) lemmas. |
-| **BLS12_377.lean** | Facade for the BLS12-377 modules, re-exporting the canonical field and the fast four-limb implementation. |
+| **BLS12_377.lean** | Facade for the BLS12-377 modules, re-exporting the canonical field and the fast eight-limb implementation. |
 | **BLS12_377/Basic.lean** | Scalar field of BLS12-377 (253-bit, 2-adicity 47) — Zexe. |
-| **BLS12_377/Fast.lean** | Four-limb Montgomery instantiation of the BLS12-377 scalar field (`Mont64x4Field` and `GcdData` constants, `ScalarField`, `ringEquiv`). |
-| **BLS12_381.lean** | Facade for the BLS12-381 modules, re-exporting the canonical field and the fast four-limb implementation. |
+| **BLS12_377/Fast.lean** | Eight-limb Montgomery instantiation of the BLS12-377 scalar field (`Mont64x8Field` and `GcdData` constants, `ScalarField`, `ringEquiv`). |
+| **BLS12_381.lean** | Facade for the BLS12-381 modules, re-exporting the canonical field and the fast eight-limb implementation. |
 | **BLS12_381/Basic.lean** | Scalar field of BLS12-381 (255-bit, 2-adicity 32). |
-| **BLS12_381/Fast.lean** | Four-limb Montgomery instantiation of the BLS12-381 scalar field (`Mont64x4Field` and `GcdData` constants, `ScalarField`, `ringEquiv`). |
-| **BN254.lean** | Facade for the BN254 modules, re-exporting the canonical field and the fast four-limb implementation. |
+| **BLS12_381/Fast.lean** | Eight-limb Montgomery instantiation of the BLS12-381 scalar field (`Mont64x8Field` and `GcdData` constants, `ScalarField`, `ringEquiv`). |
+| **BN254.lean** | Facade for the BN254 modules, re-exporting the canonical field and the fast eight-limb implementation. |
 | **BN254/Basic.lean** | Scalar field of BN254 (254-bit, 2-adicity 28). |
-| **BN254/Fast.lean** | Four-limb Montgomery instantiation of the BN254 scalar field (`Mont64x4Field` and `GcdData` constants, `ScalarField`, `ringEquiv`). |
+| **BN254/Fast.lean** | Eight-limb Montgomery instantiation of the BN254 scalar field (`Mont64x8Field` and `GcdData` constants, `ScalarField`, `ringEquiv`). |
 | **Extension.lean** | Facade for the field-extension stack (arbitrary monic modulus; binomial as a special case). |
 | **Extension/Binomial.lean** | Irreducibility of `X^d - W` over a finite field: Rabin's test collapsed to two base-field exponentiations (`irreducible_X_pow_four_sub_C_iff`). |
 | **Extension/Arithmetic.lean** | `ExtensionParams` (degree, lower coefficients of the monic modulus, base cardinality), `BinomialParams` and its `toExtensionParams`, and the presentation-indexed carrier `Ext P` with length-`d` coefficient vectors and ring operations — including the `red` reduction table and the `@[csimp]`-registered `mulTbl`. |
@@ -27,14 +27,8 @@ This directory contains formally verified field infrastructure used in zero-know
 | **Extension/Cardinality.lean** | Proof-only finiteness, optional enumeration, and certified cardinality of the coefficient carrier. |
 | **Extension/Bridge.lean** | `toQuot : Ext P → AdjoinRoot P.poly`, its ring-hom and injectivity proofs, and `CommRing (Ext P)`. |
 | **Extension/Field.lean** | Bijectivity (`ringEquivQuot`), cardinality, Fermat inversion, and `Field (Ext P)`. |
-| **Extension/Map.lean** | Base change `ExtensionParams.map` along a ring homomorphism, and transfer of irreducibility along a ring isomorphism (`irreducible_map_ringEquiv`). |
 | **BabyBear/Ext4.lean** | \(\mathrm{BabyBear}[X]/(X^4 - 11)\). |
-| **BabyBear/FastExt4.lean** | The `Binomial4` instance `X^4 - 11` over the fast BabyBear carrier and `BabyBear.Fast.Ext4`; irreducibility transferred from `BabyBear/Ext4.lean`. |
-| **BabyBear/InterpolateCoset.lean** | The compiled `PackedInterpolation` instance for BabyBear, in `CompPolyInterpolateNative`. |
 | **KoalaBear/Ext4.lean** | \(\mathrm{KoalaBear}[X]/(X^4 - 3)\). |
-| **KoalaBear/FastExt5Planes.lean** | `KoalaBear.Fast.Ext5` inverts coordinate planes by batch inversion of the elements (`PlanesInv.ofBatch`). |
-| **KoalaBear/FastExt4.lean** | The `Binomial4` instance `X^4 - 3` over the fast KoalaBear carrier, with `mulW x = x + x + x`, and `KoalaBear.Fast.Ext4`; irreducibility transferred from `KoalaBear/Ext4.lean`. |
-| **KoalaBear/InterpolateCoset.lean** | The compiled `PackedInterpolation` instance for KoalaBear, in `CompPolyInterpolateNative`. |
 | **KoalaBear/Ext5.lean** | \(\mathrm{KoalaBear}[X]/(X^5 + X^2 - 1)\) — first non-binomial modulus; no degree-5 binomial exists since \(\gcd(5, p-1) = 1\). |
 | **KoalaBear/Ext5/QuinticCertData.lean** | Generated Rabin certificate data for the quintic. Regenerate with `scripts/gen_rabin_certificate.py`; do not hand-edit. |
 | **KoalaBear/Ext5/QuinticIrreducible.lean** | Kernel-checked irreducibility of \(X^5 + X^2 - 1\) via Rabin's test at prime degree. |
@@ -59,38 +53,19 @@ This directory contains formally verified field infrastructure used in zero-know
 | **Montgomery/Basic.lean** | Radix-generic Montgomery reduction, field-agnostic number theory shared by the fast prime fields. |
 | **Montgomery/Native32.lean** | Raw `UInt32`/`UInt64` Montgomery reduction over explicit word constants, including bounds and correctness. |
 | **Montgomery/Native32Field.lean** | Per-field parameters, the shared `FastField` carrier, arithmetic, instances, and canonical-field bridge. |
-| **Montgomery/Native32Ext4.lean** | The fast quartic binomial extension `Ext4 p` over any `Mont32Field p` with a `Binomial4 p` instance: one-reduction multiplication, norm-based inversion, `specEquiv` with the spec field `Ext4.Spec p` over `FastField p`, and the byte codec. |
-| **Montgomery/InterpolateCoset.lean** | Plonky3's `interpolate_coset` over `FastField p` and `Ext4 p`: barycentric evaluation from coset values at an extension point, proved equal to `aeval`. |
-| **Montgomery/InterpolateCosetPacked.lean** | The packed-word implementation: base-field weights in blocks, lazy column sums, parallel row ranges; dispatched through the class `PackedInterpolation p`. |
-| **Montgomery/InterpolateCosetPackedCorrectness.lean** | `interpolateCosetPacked_eq`: the packed implementation equals the reference off the coset. |
-| **Montgomery/Native32Words.lean** | Vectors of packed Montgomery words over any `Mont32Field p`: sums, differences, products and multiply-adds in sixteen-word kernels, in-place row multiply-adds, dot products, batch inversion and zero-masked inversion, `@[specialize]`d on the modulus. |
-| **Montgomery/Native32WordsCorrectness.lean** | Every word kernel equals the field operations on the encoded arrays (`addWords_encode`, `batchInvWords_encode`, `invWords_tab`, …). |
-| **Montgomery/FastExt.lean** | The class `FastExt p E` of fast extensions of `FastField p` given by their coordinates in the power basis of a monic modulus, with the spec field's operations (`specEquiv`, `coord_mul`); instances for `Ext4 p` and `KoalaBear.Fast.Ext5`. |
-| **Montgomery/Native32ExtPlanes.lean** | `ExtPlanes p E`: vectors of a `FastExt` as `d` coordinate planes of words, generic over the modulus and the degree: sums, base and extension scalings, products by the spec's reduction table, batch inversion, and `invDenoms`, the inverses of `z - x` over base points by the norm polynomial with one shared base-field batch inversion; `PlanesInv`, the extension's choice of plane inversion. |
-| **Montgomery/Native32ExtPlanesCorrectness.lean** | Every plane operation represents the extension's operation on the represented arrays (`ExtPlanes.Rel`; `mul_rel`, `smul_rel`, `batchInv_rel`, `invDenoms_rel`, …). |
-| **Montgomery/Native32Ext4Planes.lean** | The norm inversion of quartic planes, `Ext4.planesInv`. |
-| **Montgomery/Native32Ext4PlanesCorrectness.lean** | The coordinates of quartic products, and `Ext4.planesInv_rel`, making the norm inversion the quartic extensions' `PlanesInv`. |
-| **Montgomery/Native64x4Defs.lean** | Zero-import runtime definitions of the four-limb (64-bit-radix) Montgomery arithmetic, for `precompileModules` consumers. |
-| **Montgomery/Native64x4.lean** | Word-level specifications and add/sub/negate correctness for the four-limb arithmetic. |
-| **Montgomery/Native64x4Mul.lean** | Correctness of the four-limb CIOS Montgomery multiplication. |
-| **Montgomery/Native64x4Field.lean** | The `Mont64x4Field` class, `FastField` carrier, arithmetic, instances, and canonical-field bridge for any prime modulus below `2^256`. |
-| **Montgomery/Native64x4Bytes.lean** | Byte codec of the four-limb carrier, agreeing with the `ZMod` codec. |
-| **Montgomery/Native64x4InvDefs.lean** | Mathlib-free binary-GCD inversion runtime ([eprint 2020/972](https://eprint.iacr.org/2020/972)) over four limbs: the `GcdData` schedule, the candidate, and the checked `invGcdRaw`. |
-| **Montgomery/Native64x4Inv.lean** | Correctness of the checked four-limb inversion (`invGcdRaw`, wrapper `FastField.invGcd`) and the candidate's mac-width safety. |
-| **Montgomery/Native64x8Defs.lean** | Zero-import runtime definitions of the eight-limb (32-bit-radix) Montgomery arithmetic; the carrier of `ScalarFft.lean`. |
+| **Montgomery/Native64x8Defs.lean** | Zero-import runtime definitions of the eight-limb Montgomery arithmetic, for `precompileModules` consumers. |
 | **Montgomery/Native64x8.lean** | Word-level specifications and add/sub/negate correctness for the eight-limb arithmetic. |
 | **Montgomery/Native64x8Mul.lean** | Correctness of the eight-limb CIOS Montgomery multiplication. |
-| **Montgomery/Native64x8Field.lean** | The `Mont64x8Field` class, `FastField` carrier, arithmetic, instances, and canonical-field bridge over eight limbs; no concrete field instantiates it since the four-limb carrier replaced it. |
-| **Montgomery/Native64x8Bytes.lean** | Byte codec of the eight-limb carrier. |
-| **Montgomery/Native64x8InvDefs.lean** | Mathlib-free binary-GCD inversion runtime over eight limbs, whose word-sized divstep loop `gcdInner` is shared with the four-limb inversion. |
-| **Montgomery/Native64x8Inv.lean** | Correctness of the checked eight-limb inversion and the divstep coefficient bounds, which the four-limb proofs reuse. |
+| **Montgomery/Native64x8Field.lean** | The `Mont64x8Field` class, `FastField` carrier, arithmetic, instances, and canonical-field bridge for any prime modulus below `2^256`. |
+| **Montgomery/Native64x8InvDefs.lean** | Mathlib-free binary-GCD inversion runtime ([eprint 2020/972](https://eprint.iacr.org/2020/972)): the `GcdData` schedule, the candidate, and the checked `invGcdRaw`. |
+| **Montgomery/Native64x8Inv.lean** | Correctness of the checked inversion (`invGcdRaw`, wrapper `FastField.invGcd`), the divstep coefficient bounds, and the candidate's mac-width safety. |
 | **Montgomery/ScalarFft.lean** | Zero-import in-place radix-2 DIT FFT over eight-limb Montgomery residues and precomputed twiddles. |
 | **Pasta.lean** | Facade for the Pasta modules, re-exporting the canonical Pallas/Vesta base fields and their fast native-word implementations. |
 | **Pasta/Basic.lean** | The two 255-bit Pasta base primes (Pallas base = Vesta scalar and vice versa), with Pratt primality certificates. |
-| **Pasta/Fast.lean** | Pallas- and Vesta-namespaced API over the shared four-limb fast-field implementation, with per-field constants and canonical-field bridges. |
-| **Secp256k1.lean** | Facade for the Secp256k1 modules, re-exporting the canonical base and scalar fields and their fast four-limb implementations. |
+| **Pasta/Fast.lean** | Pallas- and Vesta-namespaced API over the shared eight-limb fast-field implementation, with per-field constants and canonical-field bridges. |
+| **Secp256k1.lean** | Facade for the Secp256k1 modules, re-exporting the canonical base and scalar fields and their fast eight-limb implementations. |
 | **Secp256k1/Basic.lean** | Base and scalar fields for the Secp256k1 curve (used in Bitcoin/Ethereum), with Pratt primality certificates. |
-| **Secp256k1/Fast.lean** | Four-limb Montgomery instantiation of both Secp256k1 fields (`Mont64x4Field` and `GcdData` constants, `ScalarField`, `BaseField`, ring equivalences). |
+| **Secp256k1/Fast.lean** | Eight-limb Montgomery instantiation of both Secp256k1 fields (`Mont64x8Field` and `GcdData` constants, `ScalarField`, `BaseField`, ring equivalences). |
 
 ## Binary-field modules
 

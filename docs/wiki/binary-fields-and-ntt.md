@@ -43,6 +43,8 @@ CompPoly/Fields/Binary/
     Algorithm.lean
     Impl.lean
     Correctness.lean
+    Coset.lean
+    CosetBridge.lean
 ```
 
 For everything else under `CompPoly/Fields/` — the prime-field catalog, the
@@ -141,9 +143,10 @@ is `6` here and `1` in the tower's rung. Neither substitutes for the other where
 encoding is observable.
 
 - [`../../CompPoly/Fields/Binary/BF64/BaseCertificate.lean`](../../CompPoly/Fields/Binary/BF64/BaseCertificate.lean)
-  holds generated Rabin certificate data; regenerate it with
+  holds generated Rabin certificate data as `GF(2)` bitmasks, checked by
+  `CompPoly.RabinCert.Binary`; regenerate it with
   [`../../scripts/gen_rabin_certificate.py`](../../scripts/gen_rabin_certificate.py)
-  rather than editing it.
+  `--binary` rather than editing it.
 - [`../../CompPoly/Fields/Binary/BF64/Basic.lean`](../../CompPoly/Fields/Binary/BF64/Basic.lean)
   defines the modulus, proves it irreducible, and gives the quotient model `BF64Quot` with
   its cardinality. Degree 64 is composite, so `irreducible_of_rabin_prime_power` is used
@@ -293,6 +296,12 @@ The additive-NTT stack is split by role rather than by one monolithic file:
 - [`../../CompPoly/Fields/Binary/AdditiveNTT/Correctness.lean`](../../CompPoly/Fields/Binary/AdditiveNTT/Correctness.lean)
   proves the generic implementations correct without requiring a concrete tower. The umbrella
   `AdditiveNTT.lean` retains the combined generic and concrete surface for existing consumers.
+- [`../../CompPoly/Fields/Binary/AdditiveNTT/Coset.lean`](../../CompPoly/Fields/Binary/AdditiveNTT/Coset.lean)
+  proves the Lin-Chung-Han transform over any coset, and its inverse, from Mathlib alone.
+  It indexes the basis by natural numbers and needs only a field of characteristic 2.
+- [`../../CompPoly/Fields/Binary/AdditiveNTT/CosetBridge.lean`](../../CompPoly/Fields/Binary/AdditiveNTT/CosetBridge.lean)
+  shows the coset objects agree with `W`, `normalizedW`, `Xⱼ`, and `additiveNTT`.
+  Results proved in either presentation can be cited in the other.
 
 When changing additive NTT, expect to read several of these files together.
 Algorithm changes often cascade into `Intermediate`, `Impl`, and `Correctness`.
