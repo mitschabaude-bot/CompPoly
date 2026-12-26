@@ -252,19 +252,16 @@ lemma algebra_adjacent_tower_eq_AdjoinRoot_algebra (k : ℕ) :
 def BTField_succ_alg_equiv_adjoinRoot (k : ℕ) :
     AdjoinRoot (poly k) ≃ₐ[BTField k] BTField (k + 1) := by
   have h_eq : AdjoinRoot (poly k) = BTField (k + 1) := BTField_succ_eq_adjoinRoot k
-  exact { -- We can construct RingEquiv in a similar way
+  exact AlgEquiv.ofCommutes (e := {
     toFun     := Equiv.cast h_eq,
     invFun    := Equiv.cast h_eq.symm,
     left_inv  := by { intro x; cases h_eq; rfl },
     right_inv := by { intro x; cases h_eq; rfl },
     map_mul'  := by { intros x y; cases h_eq; rfl },
     map_add'  := by { intros x y; cases h_eq; rfl },
-    commutes' := by {
-      intros r
-      rw [algebraMap_adjacent_tower_def]
-      rfl -- canonicalEmbedding is compatible with AdjoinRoot
-    }
-  }
+  }) fun r => by
+    rw [algebraMap_adjacent_tower_def]
+    rfl
 
 end BinaryAlgebraTower
 

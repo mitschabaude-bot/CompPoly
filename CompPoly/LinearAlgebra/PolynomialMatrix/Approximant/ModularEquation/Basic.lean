@@ -680,6 +680,7 @@ theorem adaptiveSolutionLoop_filtered_sound
   | succ fuel ih =>
       intro state hstate row hrow
       rw [adaptiveSolutionLoop] at hrow
+      dsimp only at hrow
       have hnext := adaptiveSolutionRound_filtered_sound
         (pmCtx := pmCtx) (shift := shift) (state := state) hstate
       split at hrow
@@ -688,8 +689,7 @@ theorem adaptiveSolutionLoop_filtered_sound
         · exact hnext row hrow
         · split at hrow
           · exact hnext row hrow
-          · dsimp only [] at hrow
-            split at hrow
+          · split at hrow
             · exact hnext row hrow
             · refine ih _ ?_ row hrow
               intro r hr

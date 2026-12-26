@@ -672,9 +672,9 @@ accesses are single word loads and stores. -/
   read b i h _ := ofWord (b.ugetUInt32LE i h)
   write b i x h _ := b.usetUInt32LE i (toWord x) h
   read_eq b i h _ := by
-    simp only [ByteArray.ugetUInt32LE, getUInt32LE!_eq_ofWordBytes b i.toNat h]
+    simp only [ByteArray.ugetUInt32LE_eq_getUInt32LE!, getUInt32LE!_eq_ofWordBytes b i.toNat h]
   write_eq b i x h _ := by
-    simp only [ByteArray.usetUInt32LE, setUInt32LE!_eq_replaceAt b i.toNat _ h]
+    simp only [ByteArray.usetUInt32LE_eq_setUInt32LE!, setUInt32LE!_eq_replaceAt b i.toNat _ h]
 
 @[inline] instance : PackedRepr UInt32 := ofWord32 id id fun _ ↦ rfl
 

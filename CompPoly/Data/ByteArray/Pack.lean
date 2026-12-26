@@ -6,6 +6,8 @@ Authors: Kim Morrison
 module
 
 public import Init.Data.ByteArray.Basic
+public import Init.Data.ByteArray.Extra
+import all Init.Data.ByteArray.Extra
 import Init.Data.ByteArray.Lemmas
 
 /-!
@@ -71,14 +73,6 @@ def getUInt32LE : (a : @& ByteArray) → (i : @& Nat) → (h : i + 4 ≤ a.size 
     UInt32
   | a, i, _ => a.getUInt32LE! i
 
-/-- Reads the little-endian `UInt32` at byte offset `i` (`USize`). Requires the window to be in
-bounds. -/
-@[extern c inline "({ uint32_t r; __builtin_memcpy(&r, lean_sarray_cptr(#1) + #2, 4);
-  __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? __builtin_bswap32(r) : r; })"]
-def ugetUInt32LE : (a : @& ByteArray) → (i : USize) →
-    (h : i.toNat + 4 ≤ a.size := by get_elem_tactic) → UInt32
-  | a, i, _ => a.getUInt32LE! i.toNat
-
 /-- Writes `v` as a little-endian `UInt32` at byte offset `i`. Requires the window to be in
 bounds. -/
 @[extern c inline "({ lean_object *r = #1; uint32_t v = #3;
@@ -90,15 +84,6 @@ def setUInt32LE : (a : ByteArray) → (i : @& Nat) → (v : UInt32) →
     (h : i + 4 ≤ a.size := by get_elem_tactic) → ByteArray
   | a, i, v, _ => a.setUInt32LE! i v
 
-/-- Writes `v` as a little-endian `UInt32` at byte offset `i` (`USize`). Requires the window to
-be in bounds. -/
-@[extern c inline "({ lean_object *r = #1; uint32_t v = #3;
-  if (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__) v = __builtin_bswap32(v);
-  r = lean_sarray_ensure_exclusive(r);
-  __builtin_memcpy(lean_sarray_cptr(r) + #2, &v, 4); __builtin_assume(r->m_rc == 1); r; })"]
-def usetUInt32LE : (a : ByteArray) → (i : USize) → (v : UInt32) →
-    (h : i.toNat + 4 ≤ a.size := by get_elem_tactic) → ByteArray
-  | a, i, v, _ => a.setUInt32LE! i.toNat v
 
 /-! ### Lemmas -/
 
@@ -116,8 +101,24 @@ theorem get!_eq_getElem! (a : ByteArray) (i : Nat) : a.get! i = a[i]! := by
 @[simp] theorem size_setUInt32LE! (a : ByteArray) (off : Nat) (v : UInt32) :
     (a.setUInt32LE! off v).size = a.size := by unfold setUInt32LE!; split <;> simp
 
+theorem ugetUInt32LE_eq_getUInt32LE! (a : ByteArray) (i : USize) (h : i.toNat + 4 ≤ a.size) :
+    a.ugetUInt32LE i h = a.getUInt32LE! i.toNat := by
+  unfold ugetUInt32LE getUInt32LE!
+  rw [ite_eq_left h]
+  simp only [get!_eq_getElem!, Nat.add_zero]
+  rw [getElem!_pos a i.toNat (by omega),
+    getElem!_pos a (i.toNat + 1) (by omega),
+    getElem!_pos a (i.toNat + 2) (by omega),
+    getElem!_pos a (i.toNat + 3) (by omega)]
+
+theorem usetUInt32LE_eq_setUInt32LE! (a : ByteArray) (i : USize) (v : UInt32)
+    (h : i.toNat + 4 ≤ a.size) : a.usetUInt32LE i v h = a.setUInt32LE! i.toNat v := by
+  unfold usetUInt32LE setUInt32LE!
+  rw [ite_eq_left h]
+
 @[simp] theorem size_usetUInt32LE (a : ByteArray) (i : USize) (v : UInt32) (h) :
-    (a.usetUInt32LE i v h).size = a.size := size_setUInt32LE! a i.toNat v
+    (a.usetUInt32LE i v h).size = a.size := by
+  rw [usetUInt32LE_eq_setUInt32LE!, size_setUInt32LE!]
 
 theorem getUInt32LE!_setUInt32LE!_self (a : ByteArray) (off : Nat) (v : UInt32)
     (h : off + 4 ≤ a.size) : (a.setUInt32LE! off v).getUInt32LE! off = v := by

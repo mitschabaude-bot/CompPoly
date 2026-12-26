@@ -518,6 +518,7 @@ private theorem me_adaptiveLoop_width
   | succ fuel ih =>
       intro state hstate r hr
       rw [adaptiveSolutionLoop] at hr
+      dsimp only at hr
       have hnext := me_adaptiveRound_width (mulCtx := mulCtx) (modCtx := modCtx)
         (pmCtx := pmCtx) (shift := shift) (state := state) hstate
       split at hr
@@ -526,8 +527,7 @@ private theorem me_adaptiveLoop_width
         · exact hnext r hr
         · split at hr
           · exact hnext r hr
-          · dsimp only [] at hr
-            split at hr
+          · split at hr
             · exact hnext r hr
             · refine ih _ ?_ r hr
               intro r' hr'
