@@ -191,8 +191,8 @@ theorem iterPartialDerivX_toPoly [Semiring R] [BEq R] [LawfulBEq R] [Nontrivial 
   induction n generalizing f with
   | zero => rfl
   | succ n ih =>
-    show (toPoly (iterPartialDerivX n (partialDerivX f))).coeff j = _
-    rw [ih, partialDerivX_toPoly, Function.iterate_succ, Function.comp]
+    rw [iterPartialDerivX, Function.iterate_succ_apply', partialDerivX_toPoly, ← iterPartialDerivX,
+      ih, Function.iterate_succ_apply']
 
 /-- Iterated Y-partial derivative corresponds to `Polynomial.derivative^[n]` under `toPoly`. -/
 theorem iterPartialDerivY_toPoly [Semiring R] [BEq R] [LawfulBEq R] [Nontrivial R] [DecidableEq R]
@@ -201,8 +201,8 @@ theorem iterPartialDerivY_toPoly [Semiring R] [BEq R] [LawfulBEq R] [Nontrivial 
   induction n generalizing f with
   | zero => rfl
   | succ n ih =>
-    show toPoly (iterPartialDerivY n (partialDerivY f)) = _
-    rw [ih, partialDerivY_toPoly, Function.iterate_succ, Function.comp]
+    rw [iterPartialDerivY, Function.iterate_succ_apply', partialDerivY_toPoly, ← iterPartialDerivY,
+      ih, Function.iterate_succ_apply']
 
 /-- Mixed partial derivative: i-fold in X, then j-fold in Y. -/
 def mixedPartialDeriv [Semiring R] [BEq R] [LawfulBEq R] [Nontrivial R] [DecidableEq R]

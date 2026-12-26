@@ -50,7 +50,7 @@ example : conjugate 1 (joinSucc 1 (fromNat 1) (fromNat 2)) =
     joinSucc 1 (fromNat 2) (fromNat 2) := by
   simp only [conjugate_eq_joinSucc, low_joinSucc, high_joinSucc]
   change joinSucc 1 (fromNat 1 + concrete_mul (fromNat 2) (Z 1)) (fromNat 2) = _
-  simp only [concrete_mul.eq_1, Nat.reduceEqDiff, Nat.reduceSub, ↓reduceDIte]
+  simp only [concrete_mul.eq_def, Nat.reduceEqDiff, Nat.reduceSub, ↓reduceDIte]
   decide +kernel
 
 example : conjugate 1 (joinSucc 1 (fromNat 1) (fromNat 2)) ≠

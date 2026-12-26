@@ -122,7 +122,7 @@ private theorem scalar_word :
     fromNat (k := 2) 9 = _
   rw [concreteTowerAlgebraMap_succ_1]
   change concrete_mul (fromNat (k := 2) 2) (fromNat (k := 2) 9) = _
-  simp only [concrete_mul.eq_1, Nat.reduceEqDiff, Nat.reduceSub, ↓reduceDIte]
+  simp only [concrete_mul.eq_def, Nat.reduceEqDiff, Nat.reduceSub, ↓reduceDIte]
   decide +kernel
 
 example : coordinates (Nat.le_succ 1)

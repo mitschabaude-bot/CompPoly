@@ -15,10 +15,12 @@ namespace CompPoly.CPolynomial.NTTFast.Packed.Native
 open CompPoly.PackedRepr (encode size_encode_uint32)
 
 theorem ugetUInt32LE_eq (a : ByteArray) (i : USize) (h) :
-    a.ugetUInt32LE i h = a.getUInt32LE! i.toNat := rfl
+    a.ugetUInt32LE i h = a.getUInt32LE! i.toNat :=
+  ByteArray.ugetUInt32LE_eq_getUInt32LE! a i h
 
 theorem usetUInt32LE_eq (a : ByteArray) (i : USize) (v : UInt32) (h) :
-    a.usetUInt32LE i v h = a.setUInt32LE! i.toNat v := rfl
+    a.usetUInt32LE i v h = a.setUInt32LE! i.toNat v :=
+  ByteArray.usetUInt32LE_eq_setUInt32LE! a i v h
 
 /-- A bounded offset read preserves the represented word array. -/
 theorem readUOffset_encodeWords (words : Array UInt32) (i o : USize) (h) :

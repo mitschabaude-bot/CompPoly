@@ -196,8 +196,9 @@ loads then interleave with them instead of being held, spilled, until the first 
 @[inline] def touch (b : ByteArray) (o : USize) (h : o.toNat + 4 ≤ b.size) : Buf b.size :=
   ⟨b.usetUInt32LE o (b.ugetUInt32LE o h) h, ByteArray.size_usetUInt32LE ..⟩
 
-theorem touch_eq (b : ByteArray) (o : USize) (h) : (touch b o h).1 = b :=
-  PackedRepr.setUInt32LE!_getUInt32LE! b o.toNat h
+theorem touch_eq (b : ByteArray) (o : USize) (h) : (touch b o h).1 = b := by
+  simp only [touch, ByteArray.usetUInt32LE_eq_setUInt32LE!, ByteArray.ugetUInt32LE_eq_getUInt32LE!]
+  exact PackedRepr.setUInt32LE!_getUInt32LE! b o.toNat h
 
 /-- The last word of a buffer of at least four bytes fits it. -/
 theorem lastWord_bound (b : ByteArray) (h : 4 ≤ b.usize) : (b.usize - 4).toNat + 4 ≤ b.size := by
